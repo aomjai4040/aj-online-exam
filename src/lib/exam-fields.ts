@@ -90,13 +90,14 @@ export const EXAM_FIELDS: ExamField[] = [
     // hrefBuy ชี้ /activate (หน้า "ล็อก" ของคอร์สนี้มีปุ่มทักไลน์ + กรอกโค้ดแยกเอง)
     // 2026-11-08 (Aj): รับสมัครเตรียมสอบรอบหน้า — ปกติ 699 โปรสมัครก่อนเริ่มติวใหม่ 499
     // สมัครวันนี้ได้คลิปสอน+แนวข้อสอบรอบปี 68 เรียนพลาง + เข้ากลุ่มติวรอบใหม่เมื่อเริ่มสอน
+    // 2026-11-28 (Aj): จ่ายเองในแอปได้แล้ว /checkout/local — ราคาจริงคิดจาก localCurrentPrice()
+    // (499 ถึงสิ้นปี 69 แล้ว 699) price/compareAt ตรงนี้เป็นแค่ค่าตั้งต้น หน้าเว็บคำนวณใหม่เอง
     status: "open", accent: "#EF4444",
     examLabel: "เตรียมสอบรอบหน้า · สมัครวันนี้เรียนเนื้อหารอบ 68 ได้เลย",
-    price: 499,
-    compareAt: 699,
+    price: 699,
     ownPrefixes: ["local-"],
     hrefOwned: "/course/local",
-    hrefBuy:   "/activate",
+    hrefBuy:   "/checkout/local",
   },
 ];
 

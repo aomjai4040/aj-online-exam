@@ -16,6 +16,7 @@ export type OrderTier =
   | "partc-moph" // 159: เมนูซ้อมภาค ค สป.สธ. อย่างเดียว (Aj 2026-10-17)
   | "partc-dcd"  // 159: เมนูซ้อมภาค ค คร. อย่างเดียว
   | "partc-duo"  // 199: ซ้อมภาค ค ทั้งสองสนาม (ตัวจูงใจคนสอบ 2 สนาม)
+  | "local"      // สนาม อปท. 699 · สมัครภายในปี 2569 เหลือ 499 (Aj 2026-11-28)
   | "partc-up";  // 40: มีแพ็กสนามเดียว → อัปเป็นแพ็กคู่ จ่ายส่วนต่าง (Aj 2026-10-18)
 export type OrderStatus = "pending" | "paid" | "rejected" | "expired";
 
@@ -38,7 +39,7 @@ export interface Order {
   createdAt:  Date;
 }
 
-import { PRICING, dcdCurrentPrice, dcdUpgradePrice } from "./pricing";
+import { PRICING, dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice } from "./pricing";
 
 /** map tier → courseId/courseName/ราคา (ฝั่ง server ใช้กำหนดของจริง) */
 export function tierPlan(tier: OrderTier): { courseId: string; courseName: string; amount: number } {
@@ -49,6 +50,14 @@ export function tierPlan(tier: OrderTier): { courseId: string; courseName: strin
         courseId:   "dcd-2026",
         courseName: `${PRICING.dcd.name} 2569`,
         amount:     dcdCurrentPrice().amount,
+      };
+    case "local":
+      // courseId เดียวกับโค้ดที่แจกทางแชท (FIELD_PACKAGE.local) — prefix local- ถูกกันออกจาก
+      // hasAny/isFullCourse ทั้ง 4 ที่แล้ว ซื้อ อปท. ได้แค่สนาม อปท.
+      return {
+        courseId:   "local-2569",
+        courseName: PRICING.local.name,
+        amount:     localCurrentPrice().amount,
       };
     case "dcd-app":
       return {

@@ -59,6 +59,19 @@ export const PRICING = {
     tagline:  "คลังคำถาม + กรรมการอวตาร์ + ห้องจำลอง 5 นาที + ห้องกดดัน",
     period:   "ใช้ได้ 12 เดือน",
   },
+  /** สนาม อปท. — จ่ายเองในแอปได้แล้ว (Aj 2026-11-28 เลิกขายผ่านแชทอย่างเดียว)
+   *  ราคาเต็ม 699 · สมัครภายในปี 2569 (ถึง 31 ธ.ค. 69 เวลาไทย) เหลือ 499 แล้วกลับ 699 เอง
+   *  ได้สิทธิ์ local-2569 ตัวเดียวกับโค้ดที่แจกทางแชท (โค้ดเดิมยังใช้ได้ที่ /activate) */
+  local: {
+    price:      699,
+    promoPrice: 499,
+    promoLabel: "สมัครภายในปี 2569",
+    /** เส้นตายจริง — ตั้งแต่เที่ยงคืน 1 ม.ค. 70 เวลาไทยเป็น 699 */
+    promoEndsAt: "2027-01-01T00:00:00+07:00",
+    name:       "คอร์สเตรียมสอบ อปท.",
+    tagline:    "สายงานสาธารณสุขและสิ่งแวดล้อม องค์กรปกครองส่วนท้องถิ่น",
+    period:     "ใช้ได้ 12 เดือน",
+  },
   upgradePrice: 400,          // App → คอร์สเต็ม จ่ายส่วนต่าง
   upToReviewPrice: 200,       // App → แพ็กติวทบทวน จ่ายส่วนต่าง
   reviewToFullPrice: 200,     // แพ็กติวทบทวน → คอร์สเต็ม จ่ายส่วนต่าง
@@ -78,6 +91,12 @@ export function dcdCurrentPrice(now: Date = new Date()): { amount: number; isLau
 /** ส่วนต่างอัปเกรด App Only คร. → ติวเข้ม คร. (ราคา ณ ตอนนั้น: โปร 499 = +200 · หลังโปร 699 = +400) */
 export function dcdUpgradePrice(now: Date = new Date()): number {
   return dcdCurrentPrice(now).amount - PRICING.dcdApp.price;
+}
+
+/** ราคาคอร์ส อปท. ณ ตอนนี้ — โปร 499 ทั้งปี 2569 แล้วกลับ 699 เอง (ใช้ทั้งหน้าเว็บและ server) */
+export function localCurrentPrice(now: Date = new Date()): { amount: number; isPromo: boolean } {
+  const isPromo = now.getTime() < new Date(PRICING.local.promoEndsAt).getTime();
+  return { amount: isPromo ? PRICING.local.promoPrice : PRICING.local.price, isPromo };
 }
 
 /** ช่องทางติดต่อสั่งซื้อ — LINE OA ของ Aj */

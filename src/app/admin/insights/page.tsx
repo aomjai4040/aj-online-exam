@@ -262,6 +262,19 @@ export default function AdminInsights() {
                 </div>
               </div>
 
+              {/* สนาม อปท. จ่ายเองในแอป (เริ่ม 28 พ.ย. 69) — โค้ดที่แจกทางแชทไม่นับตรงนี้ */}
+              <div className="mt-4 pt-4 flex items-center justify-between gap-3"
+                style={{ borderTop: "1px solid #F3F2F0" }}>
+                <div>
+                  <div className="text-[13px] font-bold text-gray-800">🏛️ คอร์ส อปท. (local)</div>
+                  <div className="text-[12px]" style={{ color: "#A8A8A6" }}>499฿ ถึง 31 ธ.ค. 69 · หลังนั้น 699฿</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-[26px] font-extrabold leading-none" style={{ color: "#EF4444" }}>{data.paid.local ?? 0}</div>
+                  <div className="text-[11px]" style={{ color: "#A8A8A6" }}>จ่ายแล้วในแอป</div>
+                </div>
+              </div>
+
               {/* แพ็กซ้อมภาค ค แยกขาย (159/199 — เริ่มขาย ต.ค. 69) */}
               <div className="mt-4 pt-4 flex items-center justify-between gap-3"
                 style={{ borderTop: "1px solid #F3F2F0" }}>

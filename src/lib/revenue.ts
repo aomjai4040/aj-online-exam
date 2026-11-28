@@ -125,6 +125,7 @@ export const TIER_META: Record<string, { label: string; color: string }> = {
   "up-review": { label: "อัปเกรด App→ติวเข้ม 200",  color: "#F59E0B" },
   "up-full2":  { label: "อัปเกรด ติวเข้ม→เต็ม 200", color: "#14B8A6" },
   dcd:         { label: "กรมควบคุมโรค",             color: "#7C3AED" },
+  local:       { label: "อปท. (จ่ายในแอป)",          color: "#EF4444" },
 };
 
 const tierMeta = (t: string) => TIER_META[t] ?? { label: t || "ไม่ระบุ", color: "#A8A8A6" };

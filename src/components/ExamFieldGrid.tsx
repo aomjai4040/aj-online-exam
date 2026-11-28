@@ -16,7 +16,7 @@ import {
   EXAM_FIELDS, ownsField, daysUntil, sortFields, type ExamField,
 } from "@/lib/exam-fields";
 import { setActiveField } from "@/lib/active-field";
-import { dcdCurrentPrice, PRICING } from "@/lib/pricing";
+import { dcdCurrentPrice, localCurrentPrice, PRICING } from "@/lib/pricing";
 
 /** กดการ์ดสนามไหน = เลือกสนามนั้นทั้งแอป (คลังข้อสอบ/Mock ตามไปหมด) */
 function rememberField(field: ExamField) {
@@ -34,7 +34,12 @@ function FieldCard({ field, access }: { field: ExamField; access: UserAccess }) 
   const owned = ownsField(field, access);
   const chip  = statusChip(field, owned);
   const left  = field.examDate ? daysUntil(field.examDate) : null;
-  const price = field.id === "dcd" ? dcdCurrentPrice().amount : field.price;
+  // อปท. ราคาตามช่วงโปร (499 ถึงสิ้นปี 69 ขีดฆ่า 699 · หลังนั้น 699 ไม่มีขีดฆ่า)
+  const lp    = localCurrentPrice();
+  const price = field.id === "dcd" ? dcdCurrentPrice().amount
+    : field.id === "local" ? lp.amount : field.price;
+  const compareAt = field.id === "local"
+    ? (lp.isPromo ? PRICING.local.price : undefined) : field.compareAt;
 
   // มีสิทธิ์ → หน้าคอร์ส · ยังไม่มีสิทธิ์แต่เปิดขาย → หน้าคอร์สเหมือนกัน (จะเจอหน้า "ล็อก"
   // บอกให้สมัคร — Aj 2026-08-23: ไม่เด้งไปหน้าจ่ายเงินทันที จะได้ไม่งงถ้ากดผิดคอร์ส)
@@ -90,8 +95,8 @@ function FieldCard({ field, access }: { field: ExamField; access: UserAccess }) 
               <span className="text-[17px] font-extrabold text-white flex-shrink-0">
                 {field.id === "dcd" ? (
                   <><span className="text-[12px] font-semibold opacity-80">เริ่ม </span>฿{PRICING.dcdApp.price}</>
-                ) : field.compareAt ? (
-                  <><span className="text-[12px] font-semibold line-through opacity-60">฿{field.compareAt}</span> ฿{price}</>
+                ) : compareAt ? (
+                  <><span className="text-[12px] font-semibold line-through opacity-60">฿{compareAt}</span> ฿{price}</>
                 ) : (
                   <>฿{price}</>
                 )}

@@ -23,7 +23,7 @@ import {
   EXAM_FIELDS, FIELD_SHORT, examSetField, type ExamFieldKey,
 } from "@/lib/exam-fields";
 import { setActiveField, ownsFieldKey, ownedFields, courseHref } from "@/lib/active-field";
-import { dcdCurrentPrice, dcdUpgradePrice, PRICING, CONTACT_URL } from "@/lib/pricing";
+import { dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice, PRICING } from "@/lib/pricing";
 import BottomNav from "@/components/BottomNav";
 import { OtherCourses } from "@/components/ExamFieldGrid";
 import TodayPlanCard from "@/components/TodayPlanCard";
@@ -172,7 +172,9 @@ export default function CoursePage() {
   // ── หน้าล็อก: ยังไม่มีสิทธิ์คอร์สนี้ ──
   if (field && meta && locked) {
     const other = locked !== "guest" ? ownedFields(locked).filter((f) => f !== field) : [];
-    const price = field === "dcd" ? dcdCurrentPrice().amount : meta.price;
+    const lp    = localCurrentPrice();
+    const price = field === "dcd" ? dcdCurrentPrice().amount
+      : field === "local" ? lp.amount : meta.price;
     return (
       <div className="min-h-screen bg-stone-50 font-sans pb-28">
         <div className="max-w-lg mx-auto px-5 pt-10">
@@ -240,29 +242,29 @@ export default function CoursePage() {
                 </>
               )}
               {field === "local" && meta.status === "open" ? (
-                // อปท. ขายผ่านโค้ด Activate ทางแชท (Aj 2026-10-04) — ยังไม่มี checkout
-                // โปรรับสมัครก่อนเปิดติวรอบใหม่ (Aj 2026-11-08): ปกติ 699 → 499
+                // อปท. จ่ายเองในแอปได้แล้ว (Aj 2026-11-28) — 699 สมัครภายในปี 2569 เหลือ 499
+                // คนที่ได้โค้ดจากพี่อ้อมทางแชทยังกรอกโค้ดที่ /activate ได้เหมือนเดิม
                 <>
-                  {meta.compareAt && (
+                  {lp.isPromo && (
                     <p className="text-[13px] font-bold text-center mb-2 rounded-xl py-2"
                       style={{ backgroundColor: "#FFFBEB", color: "#B45309" }}>
-                      🔥 สมัครก่อนเปิดติวรอบใหม่ — ปกติ{" "}
-                      <span className="line-through" style={{ color: "#C4C4C0" }}>฿{meta.compareAt}</span>{" "}
-                      เหลือ ฿{price}
+                      🔥 {PRICING.local.promoLabel} ปกติ{" "}
+                      <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.local.price}</span>{" "}
+                      เหลือ ฿{price} ถึง 31 ธ.ค. 69
                     </p>
                   )}
-                  <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer"
+                  <Link href="/checkout/local"
                     className="block w-full text-center py-3.5 rounded-2xl text-[15px] font-bold text-white active:scale-[0.98] transition-transform"
-                    style={{ backgroundColor: "#07C160" }}>
-                    ทักไลน์สมัครคอร์ส{meta.code}{price ? ` · ฿${price}` : ""}
-                  </a>
+                    style={{ backgroundColor: BRAND.primary }}>
+                    สมัครคอร์ส{meta.code} · ฿{price}
+                  </Link>
                   <p className="text-[12px] text-center mt-2 mb-1" style={{ color: "#A8A8A6" }}>
-                    โอนแล้วรับโค้ดจากพี่อ้อม นำมากรอกที่นี่
+                    สแกนจ่ายพร้อมเพย์ แนบสลิป เปิดเรียนได้ทันที
                   </p>
                   <Link href="/activate"
                     className="block w-full text-center py-3 rounded-2xl text-[14px] font-semibold active:scale-[0.98] transition-transform"
                     style={{ border: `1.5px solid ${BRAND.primary}`, color: BRAND.primary }}>
-                    มีโค้ดแล้ว — กรอกโค้ดปลดล็อก
+                    มีโค้ดจากพี่อ้อมแล้ว กรอกโค้ดตรงนี้
                   </Link>
                 </>
               ) : meta.status === "open" && meta.hrefBuy ? (

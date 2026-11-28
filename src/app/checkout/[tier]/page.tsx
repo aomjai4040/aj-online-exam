@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useAuth } from "@/lib/auth-context";
 import { useLoginGuard } from "@/lib/use-login-guard";
 import { tierPlan, type OrderTier } from "@/lib/order-types";
-import { PRICING, dcdCurrentPrice } from "@/lib/pricing";
+import { PRICING, dcdCurrentPrice, localCurrentPrice } from "@/lib/pricing";
 import { BRAND } from "@/lib/subjects";
 import { DCD_INTAKE, intakeComplete, type IntakeAnswers } from "@/lib/dcd-intake";
 import AccessGuardSpinner from "@/components/AccessGuardSpinner";
@@ -19,7 +19,7 @@ import DriveFilesButton from "@/components/DriveFilesButton";
 type Phase = "loading" | "intake" | "qr" | "verifying" | "success" | "owned" | "error";
 
 const TIERS: OrderTier[] = ["app", "review", "full", "upgrade", "up-review", "up-full2",
-  "dcd", "dcd-app", "up-dcd", "partc-moph", "partc-dcd", "partc-duo", "partc-up"];
+  "dcd", "dcd-app", "up-dcd", "partc-moph", "partc-dcd", "partc-duo", "partc-up", "local"];
 
 async function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -235,7 +235,10 @@ export default function CheckoutPage() {
               <DriveFilesButton field="dcd" />
             </>
           )}
-          {tier.startsWith("partc") ? (
+          {tier === "local" ? (
+            <button onClick={() => router.push("/course/local")}
+              className="btn-primary w-full py-3 text-[14px]">เข้าหน้าคอร์ส อปท.</button>
+          ) : tier.startsWith("partc") ? (
             // ซ้อมภาค ค — มีสิทธิ์อยู่แล้ว (ซื้อไปแล้ว หรือคอร์สหลักได้ฟรี) พาเข้าห้องซ้อมเลย
             <button onClick={() => router.push(tier === "partc-dcd" ? "/interview?field=dcd" : "/interview")}
               className="btn-primary w-full py-3 text-[14px]">เข้าห้องซ้อมภาค ค</button>
@@ -277,6 +280,16 @@ export default function CheckoutPage() {
               <p className="text-[12.5px] leading-relaxed mt-1" style={{ color: "#A8A8A6" }}>
                 คลิปและข้อสอบเฉพาะสนามกรมควบคุมโรค พี่อ้อมจะทยอยเพิ่มให้
                 มีของใหม่เมื่อไหร่แจ้งในกลุ่ม LINE ทุกครั้งนะคะ
+              </p>
+            </>
+          ) : tier === "local" ? (
+            <>
+              {/* อปท. — ยังไม่มีกลุ่ม LINE ในระบบ พาเข้าหน้าคอร์สเลย */}
+              <button onClick={() => router.push("/course/local")}
+                className="btn-primary w-full py-3 text-[14px]">เข้าหน้าคอร์ส อปท. เริ่มเรียนได้เลย</button>
+              <p className="text-[12.5px] leading-relaxed mt-1" style={{ color: "#A8A8A6" }}>
+                เรียนเนื้อหาและฝึกข้อสอบรอบปี 68 ได้ตั้งแต่วันนี้
+                พอพี่อ้อมเปิดติวรอบใหม่ จะแจ้งให้เข้ากลุ่มติวนะคะ
               </p>
             </>
           ) : tier === "dcd-app" ? (
@@ -336,25 +349,29 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-stone-50 pb-16">
       <div className="max-w-lg mx-auto px-5 pt-8">
-        <Link href={tier.startsWith("partc") ? "/interview" : "/packages"}
+        <Link href={tier.startsWith("partc") ? "/interview" : tier === "local" ? "/course/local" : "/packages"}
           className="inline-flex items-center gap-1.5 text-[13px] mb-6"
           style={{ color: "#A8A8A6" }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
             strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          {tier.startsWith("partc") ? "เมนูภาค ค" : "แพ็กเกจ"}
+          {tier.startsWith("partc") ? "เมนูภาค ค" : tier === "local" ? "คอร์ส อปท." : "แพ็กเกจ"}
         </Link>
 
         <h1 className="text-[20px] font-bold text-gray-900 mb-1">ชำระเงิน</h1>
         <p className="text-[13.5px] mb-4" style={{ color: "#A8A8A6" }}>
           {plan!.courseName} · <span className="font-bold" style={{ color: BRAND.primary }}>฿{plan!.amount}</span>
+          {tier === "local" && localCurrentPrice().isPromo && (
+            <> <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.local.price}</span>{" "}
+              <span className="font-semibold" style={{ color: "#B45309" }}>{PRICING.local.promoLabel}</span></>
+          )}
         </p>
 
         {/* กันกดผิดสนาม (เคส 27 ส.ค.: น้องจะซื้อ App คร. แต่จ่าย App สป.สธ. เพราะราคา 299 เท่ากัน)
             แพ็ก สป.สธ. ทุกตัวขึ้นป้ายเตือน + ทางลัดไปแพ็ก คร. */}
         {/* แพ็กซ้อมภาค ค ไม่เกี่ยวกับข้อเขียน — ไม่ต้องขึ้นป้ายเตือนสนาม */}
-        {!["dcd", "dcd-app", "up-dcd"].includes(tier) && !tier.startsWith("partc") && (
+        {!["dcd", "dcd-app", "up-dcd", "local"].includes(tier) && !tier.startsWith("partc") && (
           <div className="rounded-2xl px-4 py-3.5 mb-6"
             style={{ backgroundColor: "#FFFBEB", border: "1.5px solid #FCD34D" }}>
             <p className="text-[13px] font-bold mb-1" style={{ color: "#92400E" }}>

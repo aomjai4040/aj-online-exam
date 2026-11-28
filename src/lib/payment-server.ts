@@ -12,7 +12,7 @@ import QRCode from "qrcode";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb, adminAccessToken } from "./firebase-admin";
 import { tierPlan, type OrderTier } from "./order-types";
-import { PRICING, dcdUpgradePrice } from "./pricing";
+import { PRICING, dcdUpgradePrice, localCurrentPrice } from "./pricing";
 import { normalizeCode } from "./discount-types";
 
 /** bucket เก็บรูปสลิปที่ตรวจไม่ผ่าน (ใช้ bucket backup เดิม — lifecycle ลบเอง 30 วัน) */
@@ -34,7 +34,7 @@ export async function makePromptPayQR(amount: number): Promise<string> {
  *  ไม่เกี่ยวกัน — คนที่ซื้อคอร์สเต็ม สป.สธ. ต้องซื้อคอร์ส คร. ได้ตามปกติ */
 async function serverAccess(uid: string): Promise<{
   hasAny: boolean; hasReview: boolean; hasFull: boolean;
-  hasDcd: boolean; hasDcdFull: boolean; hasDcdApp: boolean;
+  hasDcd: boolean; hasDcdFull: boolean; hasDcdApp: boolean; hasLocal: boolean;
   hasPartCMoph: boolean; hasPartCDcd: boolean;
 }> {
   const snap = await adminDb().collection("userCourses").where("userId", "==", uid).get();
@@ -51,6 +51,7 @@ async function serverAccess(uid: string): Promise<{
     hasDcd:    ids.some(isDcd),
     hasDcdFull: ids.some((id) => isDcd(id) && !isDcdApp(id)), // ติวเข้ม คร. (คลิป/LINE/เอกสาร)
     hasDcdApp:  ids.some(isDcdApp),
+    hasLocal:   ids.some(isLocal),
     // แพ็กคู่ (partc-duo) ปลดทั้งสองสนาม
     hasPartCMoph: ids.some((id) => id.startsWith("partc-moph") || id.startsWith("partc-duo")),
     hasPartCDcd:  ids.some((id) => id.startsWith("partc-dcd")  || id.startsWith("partc-duo")),
@@ -95,6 +96,18 @@ export async function pendingOrder(uid: string, tier: OrderTier): Promise<{
   const d = docs[0].data();
   const amount = Number(d.amount);
 
+  // อปท.: ออเดอร์ที่ออกตอนโปร 499 แต่ราคาตอนนี้เปลี่ยนแล้ว (ข้ามปี 70) ยังใช้ยอดเดิมได้ 1 วัน
+  // เผื่อโอนก่อนเที่ยงคืนแล้วส่งสลิปทีหลัง เกินนั้นปิดทิ้งให้ออกออเดอร์ใหม่ราคาปัจจุบัน
+  // (อยู่ในนี้เพราะหน้า checkout เรียก pendingOrder ตรงด้วย ไม่ผ่าน createOrder)
+  if (tier === "local") {
+    const base = Number(d.fullAmount ?? d.amount);
+    const age  = Date.now() - (d.createdAt?.toMillis?.() ?? Date.now());
+    if (base !== localCurrentPrice().amount && age > 86_400_000) {
+      await docs[0].ref.update({ status: "expired", note: "ราคาเปลี่ยนตามช่วงโปร" });
+      return null;
+    }
+  }
+
   return {
     orderId: docs[0].id, amount, courseName: String(d.courseName ?? ""),
     qr: await makePromptPayQR(amount),
@@ -109,6 +122,7 @@ export async function alreadyOwns(uid: string, tier: OrderTier): Promise<boolean
   const acc = await serverAccess(uid);
   if (tier === "dcd" || tier === "up-dcd") return acc.hasDcdFull;
   if (tier === "dcd-app") return acc.hasDcd; // มีติวเข้มอยู่แล้วก็ถือว่าครอบ App
+  if (tier === "local") return acc.hasLocal;
   if (tier === "app") return acc.hasAny;
   if (tier === "review") return acc.hasReview || acc.hasFull;
   if (tier === "full" || tier === "upgrade" || tier === "up-full2") return acc.hasFull;
@@ -169,6 +183,26 @@ export async function createOrder(
     }
     const openPartc = await pendingOrder(uid, tier);
     if (openPartc) return openPartc;
+    const plan = tierPlan(tier);
+    const ref  = adminDb().collection("orders").doc();
+    await ref.set({
+      userId: uid, email, tier,
+      amount: plan.amount, status: "pending",
+      courseId: plan.courseId, courseName: plan.courseName,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    return {
+      orderId: ref.id, amount: plan.amount, courseName: plan.courseName,
+      qr: await makePromptPayQR(plan.amount),
+    };
+  }
+
+  // สนาม อปท. — คนละสนามกับ สป.สธ./คร. ตรวจแยก (ต้องอยู่ก่อนด่าน hasFull ของ สป.สธ.
+  // ไม่งั้นคนมีคอร์สเต็ม สป.สธ. จะซื้อ อปท. ไม่ได้)
+  if (tier === "local") {
+    if (acc.hasLocal) throw new CheckoutError("บัญชีนี้มีคอร์ส อปท. อยู่แล้วค่ะ");
+    const openLocal = await pendingOrder(uid, tier); // ออเดอร์ราคาโปรที่ค้างนานถูกปิดในนี้แล้ว
+    if (openLocal) return openLocal;
     const plan = tierPlan(tier);
     const ref  = adminDb().collection("orders").doc();
     await ref.set({
