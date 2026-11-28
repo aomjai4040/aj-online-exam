@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ExamFieldKey } from "@/lib/exam-fields";
 import { EXAM_FIELDS } from "@/lib/exam-fields";
-import { CONTACT_URL } from "@/lib/pricing";
+import { CONTACT_URL, PRICING } from "@/lib/pricing";
 import { BRAND } from "@/lib/subjects";
 import {
   INTERVIEW_CATS, catOf, questionsForField, pickPracticeSet,
@@ -33,6 +33,8 @@ import { db } from "@/lib/firebase";
 export interface TabCtx {
   field: ExamFieldKey;
   isMember: boolean;
+  /** ถือแพ็กซ้อมอีกสนามอยู่ — การ์ดชวนสมัครต้องชี้ไปอัป ฿40 ไม่ใช่ 159/199 */
+  upgrade?: boolean;
   clips: Map<string, InterviewClip>;
   getToken: () => Promise<string | null>;
 }
@@ -87,11 +89,33 @@ function pickClipVariant(
 
 // ─── การ์ดชวนสมัคร (จบโหมดทดลองฟรี — handoff 2.6) ────────────────────────────
 
-export function JoinCta({ field }: { field: ExamFieldKey }) {
+export function JoinCta({ field, upgrade = false }: {
+  field: ExamFieldKey;
+  /** มีแพ็กซ้อมอีกสนามอยู่แล้ว — ทางเดียวที่ถูกคืออัป ฿40 (ปุ่ม 159/199 จะโดน server ปฏิเสธ) */
+  upgrade?: boolean;
+}) {
   // ขายแพ็กซ้อมภาค ค แยก (สนามเดียว 159 · สองสนาม 199) — เขียนเป็นโน้ตจากพี่อ้อม
   // โทนเดียวกับกล่อง "พี่อ้อมแนะนำ" ไม่ใช่กล่องโปรโมชันจัดกลาง (Aj 2026-10-18)
   const meta = EXAM_FIELDS.find((f) => f.id === field);
   const partcHref = field === "dcd" ? "/checkout/partc-dcd" : "/checkout/partc-moph";
+  if (upgrade) {
+    return (
+      <div className="rounded-2xl px-4 py-4"
+        style={{ backgroundColor: "#FFFDF5", border: "1px solid #F3EAD3" }}>
+        <p className="text-[12px] font-bold mb-2" style={{ color: "#92400E" }}>💬 จากพี่อ้อม</p>
+        <p className="text-[13.5px] leading-relaxed text-gray-700 pl-2.5 mb-3.5"
+          style={{ borderLeft: "2px solid #F3EAD3" }}>
+          น้องมีห้องซ้อมของอีกสนามอยู่แล้ว เพิ่มสนาม {meta?.code ?? ""} เป็นแพ็กคู่
+          จ่ายแค่ส่วนต่าง {PRICING.partc.upPrice} บาท แล้วสลับซ้อมได้ทั้งสองสนามเลยค่ะ
+        </p>
+        <a href="/checkout/partc-up"
+          className="block w-full py-3 rounded-xl text-[14.5px] font-bold text-white text-center active:scale-[0.98] transition-transform"
+          style={{ backgroundColor: BRAND.primary }}>
+          เพิ่มสนาม {meta?.code ?? ""} — จ่ายเพิ่ม {PRICING.partc.upPrice} บาท
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="rounded-2xl px-4 py-4"
       style={{ backgroundColor: "#FFFDF5", border: "1px solid #F3EAD3" }}>
@@ -494,7 +518,7 @@ export function QuestionBank({ ctx }: { ctx: TabCtx }) {
           </p>
         </div>
       )}
-      {!isMember && <div className="mt-2 mb-4"><JoinCta field={field} /></div>}
+      {!isMember && <div className="mt-2 mb-4"><JoinCta field={field} upgrade={ctx.upgrade} /></div>}
     </div>
   );
 }
@@ -970,7 +994,7 @@ export function PracticeMode({ ctx, onExit }: { ctx: TabCtx; onExit?: () => void
               style={{ backgroundColor: "#F5FAF9", border: "1px solid #E7F0EE", color: "#6B7280" }}>
               เครื่องนี้ใช้สิทธิ์ซ้อมทดลองฟรี 1 รอบไปแล้วค่ะ — สมัครแล้วกลับมาซ้อมต่อได้ทันที
             </div>
-            <JoinCta field={field} />
+            <JoinCta field={field} upgrade={ctx.upgrade} />
           </>
         )}
 
@@ -1113,7 +1137,7 @@ export function PracticeMode({ ctx, onExit }: { ctx: TabCtx; onExit?: () => void
             ✓ ซ้อมเสร็จแล้ว — กลับหน้าเมนูภาค ค
           </button>
         </div>
-        {!isMember && <JoinCta field={field} />}
+        {!isMember && <JoinCta field={field} upgrade={ctx.upgrade} />}
       </div>
     );
   }

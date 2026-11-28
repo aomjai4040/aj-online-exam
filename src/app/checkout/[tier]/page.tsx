@@ -68,11 +68,16 @@ export default function CheckoutPage() {
         body: JSON.stringify({ tier, intake: intakeAnswers }),
       });
       const data = await res.json();
+      // server บอกว่าแพ็กที่ถูกสำหรับคนนี้คืออีกตัว (มีแพ็กซ้อมสนามเดียว → อัป ฿40) — พาไปเลย
+      if (!res.ok && data.suggest && data.suggest !== tier && TIERS.includes(data.suggest)) {
+        router.replace(`/checkout/${data.suggest}`);
+        return;
+      }
       if (!res.ok) { setError(data.error ?? "สร้างคำสั่งซื้อไม่สำเร็จ"); setPhase("error"); return; }
       setOrder(data);
       setPhase("qr");
     } catch { setError("สร้างคำสั่งซื้อไม่สำเร็จ กรุณาลองใหม่"); setPhase("error"); }
-  }, [user, tier]);
+  }, [user, tier, router]);
 
   // ถาม server ก่อนเสมอว่า "มีคอร์สแล้วหรือยัง / มีออเดอร์ค้างไหม"
   //
@@ -453,7 +458,15 @@ export default function CheckoutPage() {
         {phase === "error" && (
           <div className="text-center py-16">
             <p className="text-[15px] font-semibold text-gray-800 mb-4">{error}</p>
-            <button onClick={() => location.reload()} className="btn-primary text-sm px-6 py-2.5">ลองใหม่</button>
+            {/* แพ็กซ้อมภาค ค: error ส่วนใหญ่คือ "มีสิทธิ์อยู่แล้ว" — ให้ทางเข้าห้องซ้อม
+                ไม่ใช่แค่ปุ่มลองใหม่ที่รีโหลดเจอข้อความเดิมวนไป */}
+            {tier.startsWith("partc") ? (
+              <button onClick={() => router.push("/interview")} className="btn-primary text-sm px-6 py-2.5">
+                เข้าห้องซ้อมภาค ค
+              </button>
+            ) : (
+              <button onClick={() => location.reload()} className="btn-primary text-sm px-6 py-2.5">ลองใหม่</button>
+            )}
           </div>
         )}
 

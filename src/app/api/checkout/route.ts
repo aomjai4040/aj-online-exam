@@ -67,7 +67,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(order);
   } catch (e) {
     if (e instanceof CheckoutError) {
-      return NextResponse.json({ error: e.message }, { status: 409 });
+      return NextResponse.json(
+        { error: e.message, ...(e.suggest ? { suggest: e.suggest } : {}) }, { status: 409 });
     }
     console.error("[checkout]", e);
     return NextResponse.json({ error: "checkout-failed" }, { status: 500 });

@@ -25,6 +25,7 @@ import {
 } from "@/lib/interview";
 import { loadClips, type InterviewClip } from "@/lib/interview-clips";
 import { BRAND } from "@/lib/subjects";
+import { PRICING } from "@/lib/pricing";
 import { QuestionBank, PracticeMode, Checklist, JoinCta, TutorClips, type TabCtx } from "@/components/InterviewTabs";
 import BottomNav from "@/components/BottomNav";
 
@@ -124,11 +125,18 @@ export default function InterviewPage() {
     !!acc && (f === "dcd" ? acc.hasDcd || acc.hasPartCDcd
       : f === "moph" ? acc.hasAny || acc.hasPartCMoph : false);
   const bothFields = canField("moph") && canField("dcd");
+  // ซื้อแพ็กซ้อมสนามเดียว (159) แล้วอีกสนามยังเข้าไม่ได้ → อัปเป็นแพ็กคู่ได้ ฿40
+  // เงื่อนไขเดียวกับ createOrder ฝั่ง server (boughtOne และยังไม่ได้ครบสองสนาม)
+  // เดิมหน้านี้ไม่ให้เห็นอีกสนามเลย ?field= ของสนามที่ไม่มีก็เด้งกลับสนามเดิมเงียบ ๆ
+  // น้องหาทางอัปไม่เจอ ไปกดแพ็ก 159/199 แล้วโดนปฏิเสธวน (Aj แจ้ง 2026-11-28)
+  const upgradable = !!acc && acc.hasPartCMoph !== acc.hasPartCDcd && !bothFields;
+  const pickable = (f: ExamFieldKey) => canField(f) || upgradable;
 
   // เลือกสนาม: ปุ่มสลับ > ?field ใน URL > สนามที่จำไว้ > สนามแรกที่มีสิทธิ์
-  const prefer = [fieldChoice, urlField, getActiveField(), "moph", "dcd"] as const;
+  const prefer = [getActiveField(), "moph", "dcd"] as const;
   const field: ExamFieldKey = acc
-    ? (prefer.find((f): f is ExamFieldKey => !!f && canField(f)) ?? urlField ?? "moph")
+    ? ([fieldChoice, urlField].find((f): f is ExamFieldKey => !!f && pickable(f))
+      ?? prefer.find((f): f is ExamFieldKey => !!f && canField(f)) ?? urlField ?? "moph")
     : (urlField ?? "moph");
   const isMember = canField(field);
   // น้องในคอร์สหลักเท่านั้นที่ต้องแจ้งผลภาค ข — guest และคนซื้อแพ็กซ้อมแยกไม่ต้องตอบ
@@ -137,6 +145,7 @@ export default function InterviewPage() {
   const ctx: TabCtx = {
     field,
     isMember,
+    upgrade: upgradable && !isMember,
     clips,
     getToken: async () => (user ? await user.getIdToken() : null),
   };
@@ -258,8 +267,9 @@ export default function InterviewPage() {
             ซ้อมกับกรรมการอวตาร์เหมือนนั่งอยู่หน้าห้องจริง —
             คนที่ซ้อมมาก่อนจะนิ่งกว่าหน้ากรรมการเสมอ
           </p>
-          {/* คนที่ซ้อมได้สองสนาม (แพ็กคู่ 199 / มีทั้งสองคอร์ส) สลับสนามตรงนี้ */}
-          {bothFields && (
+          {/* คนที่ซ้อมได้สองสนาม (แพ็กคู่ 199 / มีทั้งสองคอร์ส) สลับสนามตรงนี้
+              แพ็กเดี่ยวก็เห็นอีกสนาม (ติด +฿40) กดแล้วเจอทางอัปเกรด */}
+          {(bothFields || upgradable) && (
             <div className="flex gap-1.5 mt-3">
               {(["moph", "dcd"] as ExamFieldKey[]).map((f) => (
                 <button key={f} type="button" onClick={() => setFieldChoice(f)}
@@ -267,7 +277,7 @@ export default function InterviewPage() {
                   style={field === f
                     ? { backgroundColor: "white", color: BRAND.primary }
                     : { backgroundColor: "rgba(255,255,255,0.16)", color: "white" }}>
-                  {FIELD_SHORT[f]}
+                  {FIELD_SHORT[f]}{canField(f) ? "" : ` · +฿${PRICING.partc.upPrice}`}
                 </button>
               ))}
             </div>
@@ -276,7 +286,18 @@ export default function InterviewPage() {
       </section>
 
       {/* ── แถบโหมดทดลองฟรี ── */}
-      {!isMember && (
+      {!isMember && upgradable && (
+        <div className="max-w-lg mx-auto px-5 pt-3">
+          <a href="/checkout/partc-up"
+            className="block rounded-xl px-3.5 py-3 text-[13px] leading-relaxed active:scale-[0.99] transition-transform"
+            style={{ backgroundColor: "#F5F3FF", border: "1.5px solid #C4B5FD", color: "#5B21B6" }}>
+            แพ็กที่น้องมีเป็นของสนาม {FIELD_SHORT[field === "dcd" ? "moph" : "dcd"]} —{" "}
+            <b className="underline">เพิ่มสนาม {FIELD_SHORT[field]} จ่ายแค่ ฿{PRICING.partc.upPrice}</b>{" "}
+            แล้วซ้อมได้ทั้งสองสนาม
+          </a>
+        </div>
+      )}
+      {!isMember && !upgradable && (
         <div className="max-w-lg mx-auto px-5 pt-3">
           <div className="rounded-xl px-3.5 py-2.5 text-[12.5px] leading-relaxed"
             style={{ backgroundColor: "#FFFBEB", border: "1px solid #FCD34D", color: "#92400E" }}>
@@ -314,7 +335,7 @@ export default function InterviewPage() {
         <TutorClips ctx={ctx}
           mode={tab === "tutor" ? "inline" : tab === "practice" ? "off" : "mini"}
           onExpand={() => { setTab("tutor"); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
-        {tab === "tutor" && !isMember && <JoinCta field={field} />}
+        {tab === "tutor" && !isMember && <JoinCta field={field} upgrade={ctx.upgrade} />}
         {tab === "check"    && (
           <div className="space-y-4">
             {/* เช็คลิสต์เต็มเป็นของสมาชิก — guest เห็นแค่ว่ามีอะไรรออยู่ (Aj 2026-10-18) */}
@@ -330,7 +351,7 @@ export default function InterviewPage() {
                     เปิดให้สมาชิกค่ะ
                   </p>
                 </div>
-                <JoinCta field={field} />
+                <JoinCta field={field} upgrade={ctx.upgrade} />
               </>
             )}
           </div>

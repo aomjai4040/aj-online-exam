@@ -60,6 +60,17 @@ async function serverAccess(uid: string): Promise<{
 export class CheckoutError extends Error {
   /** true = โค้ดที่กรอกเป็นโค้ดปลดล็อก (activationCodes) ไม่ใช่โค้ดส่วนลด → พาไปหน้า /activate */
   activation?: boolean;
+  /** tier ที่ถูกต้องสำหรับคนนี้ — หน้า checkout พาไปเองแทนการโชว์ข้อความตัน */
+  suggest?: OrderTier;
+}
+
+/** มีแพ็กซ้อมสนามเดียวแล้วแต่กดซื้อแพ็กอื่น → ต้องไปทางอัป ฿40
+ *  (เดิมโยนแค่ข้อความ หน้า checkout มีแต่ปุ่ม "ลองใหม่" ที่รีโหลดเจอข้อความเดิม —
+ *  น้องอ่านว่าให้จ่าย 40 แต่ไม่มีทางไปต่อ วนเด้งอยู่หน้าเดิม Aj แจ้ง 2026-11-28) */
+function upgradeInstead(msg: string): CheckoutError {
+  const e = new CheckoutError(msg);
+  e.suggest = "partc-up";
+  return e;
 }
 
 /** ออเดอร์ที่ค้างอยู่ของ tier นี้ (ยังไม่จ่าย) — ใช้ "ต่อของเดิม" ไม่สร้างใหม่
@@ -130,20 +141,20 @@ export async function createOrder(
       if (acc.hasAny) throw new CheckoutError(
         "บัญชีนี้มีคอร์สสนาม สป.สธ. อยู่แล้ว — เมนูซ้อมภาค ค ใช้ได้ฟรีเลยค่ะ ไม่ต้องซื้อเพิ่ม");
       if (acc.hasPartCMoph) throw new CheckoutError("บัญชีนี้ปลดล็อกซ้อมภาค ค สป.สธ. แล้วค่ะ");
-      if (acc.hasPartCDcd) throw new CheckoutError(
+      if (acc.hasPartCDcd) throw upgradeInstead(
         `บัญชีนี้มีแพ็กซ้อม คร. อยู่แล้ว — อัปเป็นแพ็กคู่จ่ายเพิ่มแค่ ${PRICING.partc.upPrice} บาทพอค่ะ`);
     }
     if (tier === "partc-dcd") {
       if (acc.hasDcd) throw new CheckoutError(
         "บัญชีนี้มีคอร์สสนาม คร. อยู่แล้ว — เมนูซ้อมภาค ค ใช้ได้ฟรีเลยค่ะ ไม่ต้องซื้อเพิ่ม");
       if (acc.hasPartCDcd) throw new CheckoutError("บัญชีนี้ปลดล็อกซ้อมภาค ค คร. แล้วค่ะ");
-      if (acc.hasPartCMoph) throw new CheckoutError(
+      if (acc.hasPartCMoph) throw upgradeInstead(
         `บัญชีนี้มีแพ็กซ้อม สป.สธ. อยู่แล้ว — อัปเป็นแพ็กคู่จ่ายเพิ่มแค่ ${PRICING.partc.upPrice} บาทพอค่ะ`);
     }
     if (tier === "partc-duo") {
       if (canMoph && canDcd)
         throw new CheckoutError("บัญชีนี้ซ้อมภาค ค ได้ทั้งสองสนามอยู่แล้วค่ะ ไม่ต้องซื้อเพิ่ม");
-      if (boughtOne) throw new CheckoutError(
+      if (boughtOne) throw upgradeInstead(
         `มีแพ็กซ้อมสนามเดียวอยู่แล้ว — อัปเป็นแพ็กคู่จ่ายเพิ่มแค่ ${PRICING.partc.upPrice} บาทพอค่ะ`);
       if (canMoph) throw new CheckoutError(
         "บัญชีนี้ซ้อมภาค ค สป.สธ. ได้อยู่แล้ว — ซื้อเฉพาะสนาม คร. 159 บาทพอค่ะ");
