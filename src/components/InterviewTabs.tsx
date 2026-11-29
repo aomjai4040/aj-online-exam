@@ -248,13 +248,13 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
             className="absolute top-2 right-2.5 w-7 h-7 rounded-full text-[13px] leading-none"
             style={{ backgroundColor: "#F4F4F2", color: "#7A7A78" }}>✕</button>
         )}
-        {/* เอกสารประกอบใต้คลิป — EP ไหนมีไฟล์ .pdf ของตัวเองใช้ไฟล์นั้น
-            ไม่มีก็เปิดคู่มือติวฉบับเต็มของสนามที่ดูอยู่แทน */}
-        {!mini && (media.docUrl || manualUrl) && (
-          <a href={media.docUrl ?? manualUrl} target="_blank" rel="noopener noreferrer"
+        {/* เอกสารเฉพาะ EP — โผล่เมื่อ EP นั้นมีไฟล์ .pdf ของตัวเองเท่านั้น
+            (คู่มือฉบับรวมเล่มมีปุ่มเดียวด้านบนพอ — Aj 2026-11-29) */}
+        {!mini && media.docUrl && (
+          <a href={media.docUrl} target="_blank" rel="noopener noreferrer"
             className="block w-full text-center py-2.5 mt-2 rounded-xl text-[13.5px] font-bold"
             style={{ border: `1.5px solid ${BRAND.primary}`, color: BRAND.primary }}>
-            {media.docUrl ? "📄 โหลดเอกสารประกอบ EP นี้" : "📄 เปิดคู่มือประกอบ EP นี้"}
+            📄 โหลดเอกสารประกอบ EP นี้
           </a>
         )}
         {!mini && (
