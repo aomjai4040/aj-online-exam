@@ -20,7 +20,7 @@ import {
   INTERVIEW_CATS, catOf, questionsForField, pickPracticeSet,
   loadPracticeStats, recordPracticeRating, practiceProgress,
   ANSWER_PRINCIPLES, INTERVIEW_CHECKLIST, PRACTICE_CONFIG,
-  PRESSURE_JABS, PRESSURE_CLIPS, clipVariantMeta, TUTOR_CLIPS, PART_C_MANUAL_URL,
+  PRESSURE_JABS, PRESSURE_CLIPS, clipVariantMeta, TUTOR_CLIPS, PART_C_MANUAL_URLS,
   type InterviewCat, type InterviewQuestion, type PracticeRating,
 } from "@/lib/interview";
 import { fetchClipUrl, type InterviewClip } from "@/lib/interview-clips";
@@ -181,6 +181,7 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
   const slots = TUTOR_CLIPS.filter((t) => t.field === field);
   const avail = slots.filter((t) => playableClip(clips.get(t.code)));
   const playingTitle = slots.find((t) => t.code === playingCode)?.title ?? "";
+  const manualUrl = PART_C_MANUAL_URLS[field];
   const mini = mode === "mini";
 
   async function open(code: string) {
@@ -248,9 +249,9 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
             style={{ backgroundColor: "#F4F4F2", color: "#7A7A78" }}>✕</button>
         )}
         {/* เอกสารประกอบใต้คลิป — EP ไหนมีไฟล์ .pdf ของตัวเองใช้ไฟล์นั้น
-            ไม่มีก็เปิดคู่มือติวฉบับเต็มแทน (เฉพาะมุมมอง สป.สธ. — คู่มือเป็นของสนามนั้น) */}
-        {!mini && (media.docUrl || field === "moph") && (
-          <a href={media.docUrl ?? PART_C_MANUAL_URL} target="_blank" rel="noopener noreferrer"
+            ไม่มีก็เปิดคู่มือติวฉบับเต็มของสนามที่ดูอยู่แทน */}
+        {!mini && (media.docUrl || manualUrl) && (
+          <a href={media.docUrl ?? manualUrl} target="_blank" rel="noopener noreferrer"
             className="block w-full text-center py-2.5 mt-2 rounded-xl text-[13.5px] font-bold"
             style={{ border: `1.5px solid ${BRAND.primary}`, color: BRAND.primary }}>
             {media.docUrl ? "📄 โหลดเอกสารประกอบ EP นี้" : "📄 เปิดคู่มือประกอบ EP นี้"}
@@ -278,10 +279,10 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
         </div>
       </div>
 
-      {/* คู่มือติวฉบับเต็ม — เป็นคู่มือ "สป.สธ. 69" โชว์เฉพาะสมาชิกฝั่ง สป.สธ. ในมุมมอง สป.สธ.
-          (บั๊กเดิม: เช็คแค่ isMember → น้อง คร. เห็นคู่มือ สป.สธ. ทั้งที่ไม่ได้สมัคร — Aj 2026-11-09) */}
-      {isMember && field === "moph" && (
-        <a href={PART_C_MANUAL_URL} target="_blank" rel="noopener noreferrer"
+      {/* คู่มือติวฉบับเต็มของสนามที่ดูอยู่ — isMember เป็นรายสนาม
+          น้อง คร. เห็นคู่มือ คร. · น้อง สป.สธ. เห็นคู่มือ สป.สธ. ไม่ข้ามกัน */}
+      {isMember && manualUrl && (
+        <a href={manualUrl} target="_blank" rel="noopener noreferrer"
           className="block w-full text-center py-3 mt-2.5 rounded-xl text-[14px] font-bold text-white active:scale-[0.98] transition-transform"
           style={{ backgroundColor: BRAND.primary }}>
           📘 เปิดคู่มือติวภาค ค ฉบับเต็ม

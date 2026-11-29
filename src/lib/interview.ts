@@ -1096,9 +1096,12 @@ const TUTOR_EP_TITLES = [
   "ความรู้ร้อน + ซ้อมสัมภาษณ์",
 ];
 
-/** คู่มือติวภาค ค ฉบับเต็ม (Google Drive — Aj ส่งลิงก์ 2026-11-01) โชว์เฉพาะสมาชิก */
-export const PART_C_MANUAL_URL =
-  "https://drive.google.com/file/d/1gXJL2J1I77ju0kZmQ8hwTiNxx4YGgyYB/view?usp=sharing";
+/** คู่มือติวภาค ค ฉบับเต็มแยกสนาม (Google Drive) โชว์เฉพาะสมาชิกของสนามนั้น
+ *  สป.สธ. = Aj ส่งลิงก์ 2026-11-01 · คร. = Aj ส่งลิงก์ 2026-11-29 */
+export const PART_C_MANUAL_URLS: Partial<Record<ExamFieldKey, string>> = {
+  moph: "https://drive.google.com/file/d/1gXJL2J1I77ju0kZmQ8hwTiNxx4YGgyYB/view?usp=sharing",
+  dcd:  "https://drive.google.com/file/d/1zus6uBjW_fLQ8GkBKU3jkKodnKXaDGK4/view?usp=sharing",
+};
 
 export const TUTOR_CLIPS: { code: string; field: ExamFieldKey; title: string }[] = [
   ...TUTOR_EP_TITLES.map((t, i) => ({
