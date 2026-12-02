@@ -1109,10 +1109,13 @@ export const TUTOR_CLIPS: { code: string; field: ExamFieldKey; title: string }[]
     field: "moph" as ExamFieldKey,
     title: `EP ${i + 1} ${t}`,
   })),
-  ...TUTOR_EP_TITLES.map((t, i) => ({
-    code: `DCD-T-${String(i + 1).padStart(3, "0")}`,
+  // คร. ยุบเหลือ 3 คลิป คลิปละ 3 EP (Aj 2026-12-03) — DCD-T-001 คงรหัสเดิม
+  // ลิงก์ YouTube/ยอดเข้าเรียนที่ผูกไว้ไม่หาย · DCD-T-004..009 เลิกใช้
+  ...[0, 1, 2].map((g) => ({
+    code: `DCD-T-${String(g + 1).padStart(3, "0")}`,
     field: "dcd" as ExamFieldKey,
-    title: `EP ${i + 1} ${t}`,
+    title: `คลิป ${g + 1} · EP ${g * 3 + 1}–${g * 3 + 3} `
+      + TUTOR_EP_TITLES.slice(g * 3, g * 3 + 3).join(" · "),
   })),
 ];
 

@@ -274,7 +274,7 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
         <div className="min-w-0">
           <p className="text-[15px] font-bold text-gray-900">คลิปติวจากพี่อ้อม</p>
           <p className="text-[12px]" style={{ color: "#A8A8A6" }}>
-            ซีรีส์ติวภาค ค 9 EP พร้อมเอกสารประกอบ — ดูก่อนเข้าห้องซ้อม จะตอบเป็นระบบขึ้นเยอะ
+            {field === "dcd" ? "ซีรีส์ติวภาค ค 3 คลิป ครบ 9 EP" : "ซีรีส์ติวภาค ค 9 EP"} พร้อมเอกสารประกอบ — ดูก่อนเข้าห้องซ้อม จะตอบเป็นระบบขึ้นเยอะ
           </p>
         </div>
       </div>
@@ -294,7 +294,7 @@ export function TutorClips({ ctx, mode = "inline", onExpand }: {
         <div className="rounded-xl px-3.5 py-3 mt-2.5"
           style={{ backgroundColor: "#FFFDF5", border: "1px dashed #E8D9B5" }}>
           <p className="text-[13px] leading-relaxed" style={{ color: "#92400E" }}>
-            พี่อ้อมกำลังทยอยอัดซีรีส์ติว 9 EP อยู่ค่ะ อัปให้เร็ว ๆ นี้ —
+            พี่อ้อมกำลังทยอยอัดซีรีส์ติว{field === "dcd" ? " 3 คลิป" : " 9 EP"} อยู่ค่ะ อัปให้เร็ว ๆ นี้ —
             ระหว่างนี้เข้าห้องซ้อมได้เลย ไม่ต้องรอ
           </p>
         </div>
