@@ -12,7 +12,7 @@ import QRCode from "qrcode";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb, adminAccessToken } from "./firebase-admin";
 import { tierPlan, type OrderTier } from "./order-types";
-import { PRICING, dcdUpgradePrice, localCurrentPrice } from "./pricing";
+import { PRICING, dcdUpgradePrice, localCurrentPrice, fullCurrentPrice, fullUpgradePrice } from "./pricing";
 import { normalizeCode } from "./discount-types";
 
 /** bucket เก็บรูปสลิปที่ตรวจไม่ผ่าน (ใช้ bucket backup เดิม — lifecycle ลบเอง 30 วัน) */
@@ -99,10 +99,16 @@ export async function pendingOrder(uid: string, tier: OrderTier): Promise<{
   // อปท.: ออเดอร์ที่ออกตอนโปร 499 แต่ราคาตอนนี้เปลี่ยนแล้ว (ข้ามปี 70) ยังใช้ยอดเดิมได้ 1 วัน
   // เผื่อโอนก่อนเที่ยงคืนแล้วส่งสลิปทีหลัง เกินนั้นปิดทิ้งให้ออกออเดอร์ใหม่ราคาปัจจุบัน
   // (อยู่ในนี้เพราะหน้า checkout เรียก pendingOrder ตรงด้วย ไม่ผ่าน createOrder)
-  if (tier === "local") {
+  // คอร์สเต็ม สป.สธ. / อัปเกรด App→เต็ม ใช้กติกาเดียวกัน (โปร 499 ถึงสิ้นปี 69, Aj 2026-12-06)
+  // + ออเดอร์ที่ออกก่อนเริ่มโปร (ยอดแพงกว่าราคาตอนนี้) ปิดทันที ไม่ให้น้องจ่ายแพงกว่าที่ประกาศ
+  const promoPrice =
+    tier === "local"   ? localCurrentPrice().amount :
+    tier === "full"    ? fullCurrentPrice().amount :
+    tier === "upgrade" ? fullUpgradePrice() : null;
+  if (promoPrice !== null) {
     const base = Number(d.fullAmount ?? d.amount);
     const age  = Date.now() - (d.createdAt?.toMillis?.() ?? Date.now());
-    if (base !== localCurrentPrice().amount && age > 86_400_000) {
+    if (base > promoPrice || (base !== promoPrice && age > 86_400_000)) {
       await docs[0].ref.update({ status: "expired", note: "ราคาเปลี่ยนตามช่วงโปร" });
       return null;
     }

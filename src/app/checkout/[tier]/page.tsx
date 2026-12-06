@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useAuth } from "@/lib/auth-context";
 import { useLoginGuard } from "@/lib/use-login-guard";
 import { tierPlan, type OrderTier } from "@/lib/order-types";
-import { PRICING, dcdCurrentPrice, localCurrentPrice } from "@/lib/pricing";
+import { PRICING, dcdCurrentPrice, localCurrentPrice, fullCurrentPrice } from "@/lib/pricing";
 import { BRAND } from "@/lib/subjects";
 import { DCD_INTAKE, intakeComplete, type IntakeAnswers } from "@/lib/dcd-intake";
 import AccessGuardSpinner from "@/components/AccessGuardSpinner";
@@ -366,6 +366,10 @@ export default function CheckoutPage() {
             <> <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.local.price}</span>{" "}
               <span className="font-semibold" style={{ color: "#B45309" }}>{PRICING.local.promoLabel}</span></>
           )}
+          {tier === "full" && fullCurrentPrice().isPromo && (
+            <> <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.full.price}</span>{" "}
+              <span className="font-semibold" style={{ color: "#B45309" }}>{PRICING.full.promoLabel}</span></>
+          )}
         </p>
 
         {/* กันกดผิดสนาม (เคส 27 ส.ค.: น้องจะซื้อ App คร. แต่จ่าย App สป.สธ. เพราะราคา 299 เท่ากัน)
@@ -375,7 +379,8 @@ export default function CheckoutPage() {
           <div className="rounded-2xl px-4 py-3.5 mb-6"
             style={{ backgroundColor: "#FFFBEB", border: "1.5px solid #FCD34D" }}>
             <p className="text-[13px] font-bold mb-1" style={{ color: "#92400E" }}>
-              ⚠️ แพ็กนี้เป็นของสนาม สป.สธ. (สอบไปแล้ว 15 ส.ค. 69)
+              ⚠️ แพ็กนี้เป็นของสนาม สป.สธ. {(tier === "full" || tier === "upgrade") && fullCurrentPrice().isPromo
+                ? "(เตรียมพร้อมสอบรอบหน้า)" : "(สอบไปแล้ว 15 ส.ค. 69)"}
             </p>
             <p className="text-[12.5px] leading-relaxed mb-2.5" style={{ color: "#B45309" }}>
               ถ้าคุณกำลังเตรียมสอบ<b>กรมควบคุมโรค</b> ต้องใช้แพ็กของสนาม คร. เท่านั้น —

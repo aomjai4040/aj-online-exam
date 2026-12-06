@@ -6,7 +6,7 @@ import { useLoginGuard } from "@/lib/use-login-guard";
 import { getUserAccess, EMPTY_ACCESS, type UserAccess } from "@/lib/access";
 import { getPublishedVideos, type CourseVideo } from "@/lib/video-firestore";
 import { getAllVideoProgress, saveVideoProgress, type VideoProgress } from "@/lib/video-progress";
-import { PRICING, dcdUpgradePrice } from "@/lib/pricing";
+import { PRICING, dcdUpgradePrice, fullCurrentPrice, fullUpgradePrice } from "@/lib/pricing";
 import { daysToExam } from "@/lib/exam-config";
 import { BRAND } from "@/lib/subjects";
 import AccessGuardSpinner from "@/components/AccessGuardSpinner";
@@ -134,8 +134,8 @@ export default function VideosPage() {
           <p className="text-[13.5px] leading-relaxed mb-4 max-w-xs mx-auto" style={{ color: "#A8A8A6" }}>
             วิดีโอติวครบทุกบท 47 ชม. + คู่มือฉบับละเอียด 395 หน้า
             {access.hasAny
-              ? ` — อัปเกรดจาก App Only จ่ายเพิ่มเพียง ฿${PRICING.upgradePrice}`
-              : ` — คอร์สเต็ม ฿${PRICING.full.price} รวมทุกอย่างในแอปด้วย`}
+              ? ` — อัปเกรดจาก App Only จ่ายเพิ่มเพียง ฿${fullUpgradePrice()}`
+              : ` — คอร์สเต็ม ฿${fullCurrentPrice().amount} รวมทุกอย่างในแอปด้วย`}
           </p>
 
           {/* urgency — นับถอยหลังวันสอบจริง */}
@@ -155,8 +155,8 @@ export default function VideosPage() {
             <Link href={access.hasAny ? "/checkout/upgrade" : "/checkout/full"}
               className="btn-primary w-full py-3.5 text-[15px] block text-center">
               {access.hasAny
-                ? `อัปเกรดจ่ายเพิ่ม ฿${PRICING.upgradePrice} — ปลดล็อกทันที`
-                : `สั่งซื้อคอร์สเต็ม ฿${PRICING.full.price}`}
+                ? `อัปเกรดจ่ายเพิ่ม ฿${fullUpgradePrice()} — ปลดล็อกทันที`
+                : `สั่งซื้อคอร์สเต็ม ฿${fullCurrentPrice().amount}`}
             </Link>
             <Link href="/packages" className="btn-secondary w-full py-3.5 text-[15px] block text-center">
               ดูรายละเอียดแพ็กเกจ

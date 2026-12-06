@@ -12,7 +12,7 @@ import { getUserCourses, type UserCourse } from "@/lib/activation";
 import { isFullCourse, isReviewCourse, isDcdCourse } from "@/lib/access";
 import { examSetField, FIELD_SHORT, type ExamFieldKey } from "@/lib/exam-fields";
 import { getActiveField } from "@/lib/active-field";
-import { PRICING } from "@/lib/pricing";
+import { PRICING, fullUpgradePrice } from "@/lib/pricing";
 import { getPublishedExams } from "@/lib/firestore";
 import { normalizeSubject, isMockExam, getSubjectShort } from "@/lib/types";
 import { daysToExam, COUNTDOWN_LABEL } from "@/lib/exam-config";
@@ -473,7 +473,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[14px] font-bold text-gray-900 leading-snug">
-                  อัปเกรดคอร์สเต็ม จ่ายเพิ่ม ฿{courses.some((c) => isReviewCourse(c.courseId)) ? PRICING.reviewToFullPrice : PRICING.upgradePrice}
+                  อัปเกรดคอร์สเต็ม จ่ายเพิ่ม ฿{courses.some((c) => isReviewCourse(c.courseId)) ? PRICING.reviewToFullPrice : fullUpgradePrice()}
                 </p>
                 <p className="text-[12px] mt-0.5" style={{ color: "#A8A8A6" }}>
                   วิดีโอติว 65 คลิป รวม 47 ชม. + คู่มือ 395 หน้า

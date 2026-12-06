@@ -18,8 +18,14 @@ export const PRICING = {
     tagline: "สำหรับคนมีพื้นฐานมาบ้าง ต้องการทบทวนให้ทันสอบ",
     period:  "ใช้ได้ 12 เดือน",
   },
+  /** คอร์สเต็ม สป.สธ. — โปรเตรียมพร้อมรอบหน้า (Aj 2026-12-06)
+   *  ราคาเต็ม 699 · สมัครภายในปี 2569 (ถึง 31 ธ.ค. 69 เวลาไทย) เหลือ 499 แล้วกลับ 699 เอง
+   *  ราคาจริงใช้ fullCurrentPrice() เสมอ (หน้าเว็บ + server ตรงกัน) */
   full: {
     price:   699,
+    promoPrice: 499,
+    promoLabel: "สมัครภายในปี 2569",
+    promoEndsAt: "2027-01-01T00:00:00+07:00",
     name:    "คอร์สเต็ม",
     tagline: "สำหรับคนอยากได้ครบ และถามพี่อ้อมได้ตลอด",
     period:  "ใช้ได้ 12 เดือน",
@@ -97,6 +103,18 @@ export function dcdUpgradePrice(now: Date = new Date()): number {
 export function localCurrentPrice(now: Date = new Date()): { amount: number; isPromo: boolean } {
   const isPromo = now.getTime() < new Date(PRICING.local.promoEndsAt).getTime();
   return { amount: isPromo ? PRICING.local.promoPrice : PRICING.local.price, isPromo };
+}
+
+/** ราคาคอร์สเต็ม สป.สธ. ณ ตอนนี้ — โปร 499 ทั้งปี 2569 แล้วกลับ 699 เอง (ใช้ทั้งหน้าเว็บและ server) */
+export function fullCurrentPrice(now: Date = new Date()): { amount: number; isPromo: boolean } {
+  const isPromo = now.getTime() < new Date(PRICING.full.promoEndsAt).getTime();
+  return { amount: isPromo ? PRICING.full.promoPrice : PRICING.full.price, isPromo };
+}
+
+/** ส่วนต่าง App Only → คอร์สเต็ม ณ ตอนนั้น (โปร 499 = +200 · หลังโปร 699 = +400)
+ *  กันคนมี App จ่ายรวมแพงกว่าคนซื้อคอร์สเต็มใหม่ช่วงโปร */
+export function fullUpgradePrice(now: Date = new Date()): number {
+  return fullCurrentPrice(now).amount - PRICING.app.price;
 }
 
 /** ช่องทางติดต่อสั่งซื้อ — LINE OA ของ Aj */

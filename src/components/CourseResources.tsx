@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { COURSE_RESOURCES, PRICING } from "@/lib/pricing";
+import { COURSE_RESOURCES, PRICING, fullCurrentPrice, fullUpgradePrice } from "@/lib/pricing";
 import { BRAND } from "@/lib/subjects";
 
 // ─── ทรัพยากรคอร์สเต็ม: ชีทสรุป (Drive) + กลุ่ม LINE OpenChat ──────────────────
@@ -115,13 +115,13 @@ export default function CourseResources({
       {!hideCta && lock === "upgrade" && (
         <Link href="/checkout/upgrade"
           className="btn-primary w-full py-3 text-[14px] flex items-center justify-center gap-1.5 mt-1">
-          อัปเกรด +฿{PRICING.upgradePrice} เพื่อปลดล็อก
+          อัปเกรด +฿{fullUpgradePrice()} เพื่อปลดล็อก
         </Link>
       )}
       {!hideCta && lock === "full" && (
         <Link href="/checkout/full"
           className="btn-primary w-full py-3 text-[14px] flex items-center justify-center gap-1.5 mt-1">
-          รวมในคอร์สเต็ม ฿{PRICING.full.price}
+          รวมในคอร์สเต็ม ฿{fullCurrentPrice().amount}
         </Link>
       )}
     </>

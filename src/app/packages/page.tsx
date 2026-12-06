@@ -6,7 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import CourseResources from "@/components/CourseResources";
 import SampleVideoTeaser from "@/components/SampleVideoTeaser";
 import { BRAND } from "@/lib/subjects";
-import { PRICING, dcdCurrentPrice, dcdUpgradePrice } from "@/lib/pricing";
+import { PRICING, dcdCurrentPrice, dcdUpgradePrice, fullCurrentPrice, fullUpgradePrice } from "@/lib/pricing";
 import { useAuth } from "@/lib/auth-context";
 import { getUserAccess, EMPTY_ACCESS, type UserAccess } from "@/lib/access";
 import { daysToExam, daysToDcdExam, daysToDcdApplyClose } from "@/lib/exam-config";
@@ -343,9 +343,19 @@ export default function PackagesPage() {
               <p className="text-[12.5px]" style={{ color: "#A8A8A6" }}>{PRICING.full.tagline}</p>
             </div>
             <div className="text-right flex-shrink-0">
+              {fullCurrentPrice().isPromo && (
+                <p className="text-[13px] line-through leading-none mb-1" style={{ color: "#A8A8A6" }}>
+                  ฿{PRICING.full.price}
+                </p>
+              )}
               <p className="text-[26px] font-extrabold leading-none" style={{ color: "#7C3AED" }}>
-                ฿{PRICING.full.price}
+                ฿{fullCurrentPrice().amount}
               </p>
+              {fullCurrentPrice().isPromo && (
+                <p className="text-[11px] mt-1 font-semibold" style={{ color: "#B45309" }}>
+                  {PRICING.full.promoLabel}
+                </p>
+              )}
               <p className="text-[11px] mt-1 font-semibold" style={{ color: "#7C3AED" }}>
                 เพิ่มจากติวเข้มแค่ ฿{PRICING.reviewToFullPrice}
               </p>
@@ -378,7 +388,7 @@ export default function PackagesPage() {
           ) : appOnly ? (
             <Link href="/checkout/upgrade"
               className="btn-primary w-full py-3.5 text-[15px] flex items-center justify-center gap-2">
-              อัปเกรดเป็นคอร์สเต็ม จ่ายเพิ่ม ฿{PRICING.upgradePrice}
+              อัปเกรดเป็นคอร์สเต็ม จ่ายเพิ่ม ฿{fullUpgradePrice()}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
                 <polyline points="9 18 15 12 9 6" />
@@ -387,7 +397,7 @@ export default function PackagesPage() {
           ) : (
             <Link href="/checkout/full"
               className="btn-secondary w-full py-3.5 text-[15px] flex items-center justify-center gap-2">
-              สั่งซื้อคอร์สเต็ม ฿{PRICING.full.price}
+              สั่งซื้อคอร์สเต็ม ฿{fullCurrentPrice().amount}
             </Link>
           )}
 
@@ -407,7 +417,7 @@ export default function PackagesPage() {
             <span className="text-[18px] leading-none mt-0.5">💡</span>
             <p className="text-[12.5px] leading-relaxed" style={{ color: "#0B6E65" }}>
               <span className="font-bold">อัปเกรดได้ทุกแพ็กภายหลัง จ่ายเฉพาะส่วนต่าง</span>
-              {" "}— 299→499 เพิ่ม ฿{PRICING.upToReviewPrice} · 499→699 เพิ่ม ฿{PRICING.reviewToFullPrice} · 299→699 เพิ่ม ฿{PRICING.upgradePrice} (ไม่ต้องซื้อใหม่)
+              {" "}— 299→499 เพิ่ม ฿{PRICING.upToReviewPrice} · ติวเข้ม→คอร์สเต็ม เพิ่ม ฿{PRICING.reviewToFullPrice} · App→คอร์สเต็ม เพิ่ม ฿{fullUpgradePrice()} (ไม่ต้องซื้อใหม่)
             </p>
           </div>
         )}

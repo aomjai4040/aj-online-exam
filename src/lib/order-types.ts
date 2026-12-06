@@ -39,7 +39,7 @@ export interface Order {
   createdAt:  Date;
 }
 
-import { PRICING, dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice } from "./pricing";
+import { PRICING, dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice, fullCurrentPrice, fullUpgradePrice } from "./pricing";
 
 /** map tier → courseId/courseName/ราคา (ฝั่ง server ใช้กำหนดของจริง) */
 export function tierPlan(tier: OrderTier): { courseId: string; courseName: string; amount: number } {
@@ -104,9 +104,9 @@ export function tierPlan(tier: OrderTier): { courseId: string; courseName: strin
     case "review":
       return { courseId: "review-2026", courseName: "ติวเข้ม 14 วัน (ข้อสอบ+โค้งสุดท้าย) 2569", amount: 499 };
     case "full":
-      return { courseId: "full-2026", courseName: "คอร์สเต็ม (วิดีโอ+ชีท+แอป) 2569", amount: 699 };
+      return { courseId: "full-2026", courseName: "คอร์สเต็ม (วิดีโอ+ชีท+แอป) 2569", amount: fullCurrentPrice().amount };
     case "upgrade":
-      return { courseId: "full-2026", courseName: "อัปเกรดเป็นคอร์สเต็ม", amount: 400 };
+      return { courseId: "full-2026", courseName: "อัปเกรดเป็นคอร์สเต็ม", amount: fullUpgradePrice() };
     case "up-review":
       return { courseId: "review-2026", courseName: "อัปเกรดเป็นแพ็กติวเข้ม 14 วัน", amount: 200 };
     case "up-full2":
