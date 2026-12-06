@@ -50,6 +50,10 @@ export default function PackagesPage() {
   const hasReview = access.hasReview;                       // มีแพ็กติวทบทวน 499
   const hasFull   = access.hasFull;                         // มีคอร์สเต็ม
   const appOnly   = hasApp && !hasFull && !hasReview;       // มีแค่ App Only → เสนออัปเกรด
+  // ช่วงโปรคอร์สเต็ม 499 ซ่อนแพ็กติวเข้ม 14 วัน (Aj 2026-12-06) — คนที่ถือแพ็กนี้อยู่แล้วยังเห็นการ์ดตามเดิม
+  const fullPromo  = fullCurrentPrice().isPromo;
+  const showReview = !fullPromo || hasReview;
+  const dcdPrice   = dcdCurrentPrice();
 
   const appFeatures = [
     total !== null
@@ -63,7 +67,7 @@ export default function PackagesPage() {
   ];
 
   const fullFeatures = [
-    "ทุกอย่างในแพ็กติวเข้ม 14 วัน ครบ",
+    showReview ? "ทุกอย่างในแพ็กติวเข้ม 14 วัน ครบ" : "ทุกอย่างใน App Only ครบ",
     "คลิปสอนละเอียดครบทุกบท 65 คลิป รวม 47 ชั่วโมง",
     "คู่มือฉบับละเอียด 395 หน้า (เป็นไฟล์ PDF)",
     "กลุ่ม LINE ถามพี่อ้อมได้ตลอดช่วงติว 14 วัน",
@@ -125,22 +129,27 @@ export default function PackagesPage() {
               </div>
 
               <div className="flex items-baseline gap-2 mb-1">
-                {dcdCurrentPrice().isLaunch && (
+                {(dcdPrice.isLaunch || dcdPrice.isPromo) && (
                   <span className="text-[15px] line-through" style={{ color: "#C4C4C0" }}>
                     ฿{PRICING.dcd.price}
                   </span>
                 )}
                 <span className="text-[30px] font-extrabold" style={{ color: BRAND.primary }}>
-                  ฿{dcdCurrentPrice().amount}
+                  ฿{dcdPrice.amount}
                 </span>
                 <span className="text-[12.5px]" style={{ color: "#A8A8A6" }}>
                   {PRICING.dcd.period}
                 </span>
               </div>
-              {dcdCurrentPrice().isLaunch && (
+              {dcdPrice.isLaunch && (
                 <p className="text-[12.5px] font-semibold mb-3" style={{ color: "#B45309" }}>
                   🔥 โปรเปิดตัว ฿{PRICING.dcd.launchPrice} ถึง 31 ส.ค. เท่านั้น —
                   น้องคอร์ส สป.สธ. ใช้โค้ดแบบประเมินลดอีก ฿100 เหลือ ฿{PRICING.dcd.launchPrice - 100}
+                </p>
+              )}
+              {dcdPrice.isPromo && (
+                <p className="text-[12.5px] font-semibold mb-3" style={{ color: "#B45309" }}>
+                  {PRICING.dcd.promoLabel} ฿{PRICING.dcd.promoPrice} · ตั้งแต่ 1 ม.ค. 70 ราคา ฿{PRICING.dcd.price}
                 </p>
               )}
 
@@ -168,7 +177,7 @@ export default function PackagesPage() {
                 <>
                   <Link href="/checkout/dcd"
                     className="btn-primary w-full py-3.5 text-[15px] block text-center">
-                    สมัครคอร์สกรมควบคุมโรค ฿{dcdCurrentPrice().amount}
+                    สมัครคอร์สกรมควบคุมโรค ฿{dcdPrice.amount}
                   </Link>
                   {/* ทางเลือกเฉพาะแอปข้อสอบ (Aj 2026-08-27): ไม่มีคลิป/LINE/เอกสาร */}
                   <Link href="/checkout/dcd-app"
@@ -197,7 +206,7 @@ export default function PackagesPage() {
         </p>
 
         {/* แพ็กเกจ 3 ใบ — จอกว้าง (≥md) วางเคียงกัน */}
-        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-3 md:gap-4 md:items-start">
+        <div className={`space-y-4 md:space-y-0 md:grid ${showReview ? "md:grid-cols-3" : "md:grid-cols-2"} md:gap-4 md:items-start`}>
 
         {/* ── App Only (แนะนำสำหรับเริ่มต้น) ─────────────────────────────── */}
         <div className="bg-white rounded-2xl overflow-hidden"
@@ -254,6 +263,7 @@ export default function PackagesPage() {
         </div>
 
         {/* ── แพ็กติวทบทวน 499 (ใหม่ — ช่วงโค้งสุดท้าย) ────────────────────── */}
+        {showReview && (
         <div className="bg-white rounded-2xl overflow-hidden"
           style={{ border: "2px solid #F59E0B" }}>
           <div className="px-5 py-2 text-center text-[12px] font-bold"
@@ -328,6 +338,7 @@ export default function PackagesPage() {
             )}
           </div>
         </div>
+        )}
 
         {/* ── คอร์สเต็ม ───────────────────────────────────────────────────── */}
         <div className="bg-white rounded-2xl overflow-hidden"
@@ -356,9 +367,11 @@ export default function PackagesPage() {
                   {PRICING.full.promoLabel}
                 </p>
               )}
-              <p className="text-[11px] mt-1 font-semibold" style={{ color: "#7C3AED" }}>
-                เพิ่มจากติวเข้มแค่ ฿{PRICING.reviewToFullPrice}
-              </p>
+              {showReview && (
+                <p className="text-[11px] mt-1 font-semibold" style={{ color: "#7C3AED" }}>
+                  เพิ่มจากติวเข้มแค่ ฿{PRICING.reviewToFullPrice}
+                </p>
+              )}
             </div>
           </div>
 
@@ -417,7 +430,9 @@ export default function PackagesPage() {
             <span className="text-[18px] leading-none mt-0.5">💡</span>
             <p className="text-[12.5px] leading-relaxed" style={{ color: "#0B6E65" }}>
               <span className="font-bold">อัปเกรดได้ทุกแพ็กภายหลัง จ่ายเฉพาะส่วนต่าง</span>
-              {" "}— 299→499 เพิ่ม ฿{PRICING.upToReviewPrice} · ติวเข้ม→คอร์สเต็ม เพิ่ม ฿{PRICING.reviewToFullPrice} · App→คอร์สเต็ม เพิ่ม ฿{fullUpgradePrice()} (ไม่ต้องซื้อใหม่)
+              {" "}— {fullPromo
+                ? <>{hasReview && <>ติวเข้ม→คอร์สเต็ม เพิ่ม ฿{PRICING.reviewToFullPrice} · </>}App→คอร์สเต็ม เพิ่ม ฿{fullUpgradePrice()}</>
+                : <>299→499 เพิ่ม ฿{PRICING.upToReviewPrice} · ติวเข้ม→คอร์สเต็ม เพิ่ม ฿{PRICING.reviewToFullPrice} · App→คอร์สเต็ม เพิ่ม ฿{fullUpgradePrice()}</>} (ไม่ต้องซื้อใหม่)
             </p>
           </div>
         )}

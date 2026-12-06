@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import BottomNav from "@/components/BottomNav";
-import { PRICING, COURSE_RESOURCES } from "@/lib/pricing";
+import { PRICING, COURSE_RESOURCES, fullCurrentPrice, fullUpgradePrice } from "@/lib/pricing";
 import { getUserCourses } from "@/lib/activation";
 import { isFullCourse, isReviewCourse } from "@/lib/access";
 import { getUserSummaries } from "@/lib/user-firestore";
@@ -549,6 +549,13 @@ export default function FinalReviewPage() {
               🎬 คลิปสรุปชุดใหม่กำลังทยอยมาระหว่าง 1–14 ส.ค. — เช็คที่นี่ทุกวัน
             </div>
           )
+        ) : fullCurrentPrice().isPromo ? (
+          // ช่วงโปรคอร์สเต็ม 499 แพ็กติวเข้ม 14 วันปิดขาย (Aj 2026-12-06) → พาไปอัปคอร์สเต็มแทน
+          <Link href="/checkout/upgrade"
+            className="block rounded-2xl px-4 py-3.5 text-[13px] active:scale-[0.99] transition-transform"
+            style={{ backgroundColor: "#FDF6E9", color: "#92400E", border: "1px solid #FDE9C8" }}>
+            🎬 คลิปสรุปโค้งสุดท้ายอยู่ในคอร์สเต็ม — อัปเกรดจ่ายเพิ่มแค่ ฿{fullUpgradePrice()} →
+          </Link>
         ) : (
           <Link href="/checkout/up-review"
             className="block rounded-2xl px-4 py-3.5 text-[13px] active:scale-[0.99] transition-transform"

@@ -370,6 +370,10 @@ export default function CheckoutPage() {
             <> <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.full.price}</span>{" "}
               <span className="font-semibold" style={{ color: "#B45309" }}>{PRICING.full.promoLabel}</span></>
           )}
+          {tier === "dcd" && dcdCurrentPrice().isPromo && (
+            <> <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.dcd.price}</span>{" "}
+              <span className="font-semibold" style={{ color: "#B45309" }}>{PRICING.dcd.promoLabel}</span></>
+          )}
         </p>
 
         {/* กันกดผิดสนาม (เคส 27 ส.ค.: น้องจะซื้อ App คร. แต่จ่าย App สป.สธ. เพราะราคา 299 เท่ากัน)

@@ -250,7 +250,7 @@ export default function AdminInsights() {
                 style={{ borderTop: "1px solid #F3F2F0" }}>
                 <div>
                   <div className="text-[13px] font-bold text-gray-800">🎯 คอร์สกรมควบคุมโรค (dcd)</div>
-                  <div className="text-[12px]" style={{ color: "#A8A8A6" }}>โปรเปิดตัว 499฿ ถึง 31 ส.ค. · หลังนั้น 699฿</div>
+                  <div className="text-[12px]" style={{ color: "#A8A8A6" }}>โปรสมัครภายในปี 2569: 499฿ ถึง 31 ธ.ค. 69 · ตั้งแต่ 1 ม.ค. 70 = 699฿</div>
                 </div>
                 <div className="text-right">
                   <div className="text-[26px] font-extrabold leading-none" style={{ color: "#0B6E65" }}>{data.paid.dcd ?? 0}</div>

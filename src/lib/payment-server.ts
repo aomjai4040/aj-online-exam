@@ -12,7 +12,7 @@ import QRCode from "qrcode";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb, adminAccessToken } from "./firebase-admin";
 import { tierPlan, type OrderTier } from "./order-types";
-import { PRICING, dcdUpgradePrice, localCurrentPrice, fullCurrentPrice, fullUpgradePrice } from "./pricing";
+import { PRICING, dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice, fullCurrentPrice, fullUpgradePrice } from "./pricing";
 import { normalizeCode } from "./discount-types";
 
 /** bucket เก็บรูปสลิปที่ตรวจไม่ผ่าน (ใช้ bucket backup เดิม — lifecycle ลบเอง 30 วัน) */
@@ -104,7 +104,10 @@ export async function pendingOrder(uid: string, tier: OrderTier): Promise<{
   const promoPrice =
     tier === "local"   ? localCurrentPrice().amount :
     tier === "full"    ? fullCurrentPrice().amount :
-    tier === "upgrade" ? fullUpgradePrice() : null;
+    tier === "upgrade" ? fullUpgradePrice() :
+    // คร. โปร "สมัครภายในปี 2569" 499 (Aj 2026-12-06) — กติกาเดียวกัน
+    tier === "dcd"     ? dcdCurrentPrice().amount :
+    tier === "up-dcd"  ? dcdUpgradePrice() : null;
   if (promoPrice !== null) {
     const base = Number(d.fullAmount ?? d.amount);
     const age  = Date.now() - (d.createdAt?.toMillis?.() ?? Date.now());
@@ -250,6 +253,14 @@ export async function createOrder(
 
   if (acc.hasFull) throw new CheckoutError("บัญชีนี้มีคอร์สเต็มอยู่แล้ว");
   if (tier === "app" && acc.hasAny) throw new CheckoutError("บัญชีนี้มีสิทธิ์ App อยู่แล้ว");
+  // ช่วงโปรคอร์สเต็ม 499 ปิดขายแพ็กติวเข้ม 14 วัน (Aj 2026-12-06) — ราคาเท่ากันแต่ได้น้อยกว่า
+  // คนที่ถือแพ็กนี้อยู่แล้วยังใช้สิทธิ์และอัป up-full2 ได้ตามเดิม · หมดโปรเปิดขายเองอัตโนมัติ
+  if ((tier === "review" || tier === "up-review") && fullCurrentPrice().isPromo) {
+    const e = new CheckoutError(
+      "ช่วงนี้แพ็กติวเข้ม 14 วันปิดรับชั่วคราว เลือกคอร์สเต็มราคาโปร 499 ได้เลยค่ะ");
+    e.suggest = tier === "review" ? "full" : "upgrade";
+    throw e;
+  }
   if (tier === "review") {
     if (acc.hasReview) throw new CheckoutError("บัญชีนี้มีแพ็กติวเข้ม 14 วันอยู่แล้ว");
     if (acc.hasAny)

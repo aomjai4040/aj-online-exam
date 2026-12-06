@@ -45,7 +45,7 @@ import { PRICING, dcdCurrentPrice, dcdUpgradePrice, localCurrentPrice, fullCurre
 export function tierPlan(tier: OrderTier): { courseId: string; courseName: string; amount: number } {
   switch (tier) {
     case "dcd":
-      // ราคาตามช่วงเวลา — โปรเปิดตัว 499 ถึง 31 ส.ค. แล้วกลับ 699 เอง
+      // ราคาตามช่วงเวลา — โปรสมัครภายในปี 2569 = 499 ถึง 31 ธ.ค. 69 แล้วกลับ 699 เอง (dcdCurrentPrice)
       return {
         courseId:   "dcd-2026",
         courseName: `${PRICING.dcd.name} 2569`,

@@ -269,6 +269,15 @@ export default function CoursePage() {
                 </>
               ) : meta.status === "open" && meta.hrefBuy ? (
                 <>
+                  {/* คร. โปรสมัครภายในปี 2569 (Aj 2026-12-06) */}
+                  {field === "dcd" && dcdCurrentPrice().isPromo && (
+                    <p className="text-[13px] font-bold text-center mb-2 rounded-xl py-2"
+                      style={{ backgroundColor: "#FFFBEB", color: "#B45309" }}>
+                      🔥 {PRICING.dcd.promoLabel} ปกติ{" "}
+                      <span className="line-through" style={{ color: "#C4C4C0" }}>฿{PRICING.dcd.price}</span>{" "}
+                      เหลือ ฿{price} ถึง 31 ธ.ค. 69
+                    </p>
+                  )}
                   <Link href={meta.hrefBuy}
                     className="block w-full text-center py-3.5 rounded-2xl text-[15px] font-bold text-white active:scale-[0.98] transition-transform"
                     style={{ backgroundColor: BRAND.primary }}>

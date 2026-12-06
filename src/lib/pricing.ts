@@ -41,6 +41,10 @@ export const PRICING = {
     launchUntil: "2026-08-31",   // ป้ายที่สื่อสาร ("ถึง 31 ส.ค.") — เส้นตายจริงดู launchEndsAt
     /** เส้นตายจริงแบบเป๊ะเวลา (Aj 2026-09-01: ต่อโปรถึงเช้า 08:30 ค่อยขึ้น 699) */
     launchEndsAt: "2026-09-01T08:30:00+07:00",
+    /** โปรรอบใหม่ (Aj 2026-12-06): สมัครภายในปี 2569 เหลือ 499 · ตั้งแต่เที่ยงคืน 1 ม.ค. 70 เวลาไทยเป็น 699 */
+    promoPrice:  499,
+    promoLabel:  "สมัครภายในปี 2569",
+    promoEndsAt: "2027-01-01T00:00:00+07:00",
     name:        "ติวเข้มกรมควบคุมโรค",
     tagline:     "นักวิชาการสาธารณสุข กรมควบคุมโรค — วันสอบรอประกาศ",
     period:      "ใช้ได้ 12 เดือน",
@@ -87,11 +91,15 @@ export const PRICING = {
  * ราคาคอร์ส คร. ณ ตอนนี้ — โปรเปิดตัวถึงสิ้นวัน 31 ส.ค. (เวลาไทย) แล้วกลับราคาเต็มเอง
  * ใช้ทั้งฝั่งแสดงผลและฝั่ง server ตอนสร้างออเดอร์ (แหล่งเดียว ราคาไม่มีทางไม่ตรงกัน)
  */
-export function dcdCurrentPrice(now: Date = new Date()): { amount: number; isLaunch: boolean } {
+export function dcdCurrentPrice(now: Date = new Date()): { amount: number; isLaunch: boolean; isPromo: boolean } {
   // เทียบเวลาจริง (มี timezone ในสตริง) — เดิมเทียบแค่วันที่ ทำให้ตัดโปรตอนเที่ยงคืน
   // ทั้งที่ Aj ต้องการตัดตอนเช้า (เคส 1 ก.ย. 69: QR ขึ้น 699 ก่อนเวลา)
-  const isLaunch = now.getTime() < new Date(PRICING.dcd.launchEndsAt).getTime();
-  return { amount: isLaunch ? PRICING.dcd.launchPrice : PRICING.dcd.price, isLaunch };
+  const t = now.getTime();
+  const isLaunch = t < new Date(PRICING.dcd.launchEndsAt).getTime();
+  // โปร "สมัครภายในปี 2569" — ไม่ทับช่วงโปรเปิดตัว
+  const isPromo = !isLaunch && t < new Date(PRICING.dcd.promoEndsAt).getTime();
+  const amount = isLaunch ? PRICING.dcd.launchPrice : isPromo ? PRICING.dcd.promoPrice : PRICING.dcd.price;
+  return { amount, isLaunch, isPromo };
 }
 
 /** ส่วนต่างอัปเกรด App Only คร. → ติวเข้ม คร. (ราคา ณ ตอนนั้น: โปร 499 = +200 · หลังโปร 699 = +400) */
