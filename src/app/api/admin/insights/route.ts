@@ -15,6 +15,21 @@ const DAYS = 14;
 const bkkDay = (d: Date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(d); // YYYY-MM-DD
 
+/** คอร์สที่ถืออยู่ (held) ครอบคลุมคอร์สที่ออเดอร์จะให้ (target) แล้วหรือยัง
+ *  ตรงตัว หรือเป็นแพ็กที่ใหญ่กว่าในสนามเดียวกัน (ทั้งคู่เป็น courseId ตัวเล็ก) */
+function coversCourse(held: string, target: string): boolean {
+  if (held === target) return true;
+  const base = (s: string) => s.replace(/-\d{2,4}$/, ""); // ตัดปีท้าย -69 / -2026
+  const h = base(held), t = base(target);
+  const BIGGER: Record<string, string[]> = {
+    "partc-duo": ["partc-moph", "partc-dcd"],
+    "full":      ["review", "app"],
+    "review":    ["app"],
+    "dcd":       ["dcd-app"],
+  };
+  return h === t || (BIGGER[h] ?? []).includes(t);
+}
+
 export async function GET(req: NextRequest) {
   const caller = await verifyBearer(req.headers.get("authorization"));
   if (!caller || !isAdmin(caller.email)) {
@@ -42,19 +57,19 @@ export async function GET(req: NextRequest) {
     let codeGrants = 0, paidGrants = 0;
     const ownerEmails = new Set<string>();  // อีเมลที่มีสิทธิ์คอร์สแล้ว (ไว้จับคู่ออเดอร์ค้าง)
     const newGrantByDay: Record<string, number> = {};
-    // แยกเจ้าของตามสนาม — ป้าย "มีสิทธิ์แล้ว" ต้องดูสนามเดียวกับออเดอร์เท่านั้น
-    // (เดิมเช็ครวมทุกสนาม → คนมีคอร์ส สป.สธ. ที่จ่ายคอร์ส คร. ถูกซ่อนปุ่มอนุมัติ)
-    const dcdOwners = new Set<string>(), dcdOwnerEmails = new Set<string>();
+    // ป้าย "มีสิทธิ์แล้ว" = เจ้าของออเดอร์ถือ "คอร์สที่ออเดอร์นี้จะให้" อยู่แล้วจริง ๆ
+    // (เดิมรวมทุกอย่างที่ไม่ใช่ dcd- เป็นก้อนเดียว → น้องมีแพ็กภาค ค สป.สธ. จ่าย 40 เพิ่มสนาม คร.
+    //  ถูกขึ้น "มีสิทธิ์แล้ว" ปุ่มอนุมัติหาย — Aj เจอ 2026-12-10)
+    const heldBy = new Map<string, Set<string>>(); // uid หรืออีเมล → courseId ที่ถือ (ตัวเล็ก)
+    const hold = (k: string, cid: string) => {
+      if (!k) return;
+      (heldBy.get(k) ?? heldBy.set(k, new Set()).get(k)!).add(cid);
+    };
     coursesSnap.forEach((d) => {
       const c = d.data();
-      const isDcd = String(c.courseId ?? "").toLowerCase().startsWith("dcd-");
-      if (isDcd) {
-        if (c.userId) dcdOwners.add(c.userId);
-        if (c.email) dcdOwnerEmails.add(String(c.email).toLowerCase());
-      } else {
-        if (c.userId) owners.add(c.userId);
-        if (c.email) ownerEmails.add(String(c.email).toLowerCase());
-      }
+      const cid = String(c.courseId ?? "").toLowerCase();
+      if (c.userId) { owners.add(c.userId); hold(c.userId, cid); }
+      if (c.email)  { ownerEmails.add(String(c.email).toLowerCase()); hold(String(c.email).toLowerCase(), cid); }
       if (c.source === "payment") paidGrants++; else codeGrants++;
       const ts = c.activatedAt?.toDate?.();
       if (ts && ts.getTime() >= now - DAYS * 86_400_000) {
@@ -78,9 +93,9 @@ export async function GET(req: NextRequest) {
         pending++;
         // ลูกค้าได้สิทธิ์ "สนามเดียวกับออเดอร์นี้" แล้วหรือยัง → ปิดออเดอร์ค้างได้
         const em = String(o.email || "").toLowerCase();
-        const hasAccess = o.tier === "dcd"
-          ? dcdOwners.has(o.userId) || dcdOwnerEmails.has(em)
-          : owners.has(o.userId)    || ownerEmails.has(em);
+        const target = String(o.courseId ?? "").toLowerCase();
+        const held = new Set([...(heldBy.get(o.userId) ?? []), ...(heldBy.get(em) ?? [])]);
+        const hasAccess = !!target && [...held].some((h) => coversCourse(h, target));
         pendingList.push({
           id: d.id, email: o.email || "", tier: o.tier, amount: o.amount || 0,
           createdAt: o.createdAt?.toDate?.()?.toISOString() ?? null,
