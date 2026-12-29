@@ -185,6 +185,21 @@ service cloud.firestore {
         && docId == request.resource.data.code + '_' + request.auth.uid;
     }
 
+    // คะแนนสอบจริงที่น้องแจ้งหลังประกาศผล (Aj 2026-12-29) — doc id = {field}_{uid}
+    // น้องอ่าน/แก้ของตัวเองได้ (อ่านได้แม้ยังไม่มีเอกสาร — ตรวจจาก docId ไม่ใช่ resource)
+    // Aj ดูรวมที่ /admin/score-reports
+    match /scoreReports/{docId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && (docId == 'moph_' + request.auth.uid || docId == 'dcd_' + request.auth.uid));
+      allow create, update: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.field in ['moph', 'dcd']
+        && docId == request.resource.data.field + '_' + request.auth.uid
+        && request.resource.data.partB is number && request.resource.data.partB >= 0 && request.resource.data.partB <= 1000
+        && request.resource.data.partC is number && request.resource.data.partC >= 0 && request.resource.data.partC <= 1000
+        && request.resource.data.consent == true;
+    }
+
     // ฉบับแก้ของโจทย์ในลิสต์ตั้งต้น — Aj แก้โจทย์/เติมช้อยจาก /admin/recall
     // (ลิสต์อยู่ในโค้ด เก็บ override ที่นี่) อ่านได้ทุกคนที่ login เผื่อหน้า
     // /recall ใช้ฉบับแก้ในอนาคต

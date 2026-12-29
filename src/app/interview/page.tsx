@@ -27,6 +27,7 @@ import { loadClips, type InterviewClip } from "@/lib/interview-clips";
 import { BRAND } from "@/lib/subjects";
 import { PRICING } from "@/lib/pricing";
 import { QuestionBank, PracticeMode, Checklist, JoinCta, TutorClips, type TabCtx } from "@/components/InterviewTabs";
+import ScoreReportCard from "@/components/ScoreReportCard";
 import BottomNav from "@/components/BottomNav";
 
 type Tab = "tutor" | "check" | "practice" | "bank";
@@ -313,6 +314,8 @@ export default function InterviewPage() {
 
       {/* ── แท็บ ── */}
       <div className="max-w-lg mx-auto px-5 pt-4">
+        {/* แจ้งคะแนนหลังประกาศผล (Aj 2026-12-29) — น้องซื้อแพ็กภาค ค อย่างเดียวไม่มีหน้าคอร์สหลัก */}
+        {isMember && <ScoreReportCard field={field} />}
         <div className="flex gap-1.5 p-1 rounded-2xl mb-4" style={{ backgroundColor: "#EBEBEA" }}>
           {TABS.map((t) => (
             <button key={t.key} type="button" onClick={() => setTab(t.key)}
